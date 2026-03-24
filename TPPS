@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Планувальник тренувального процесу — прототип</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      background: #f4f5f7;
+      color: #222;
+    }
+
+    header {
+      background: #1f2933;
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    header small a {
+      color: #9ae6b4;
+      text-decoration: none;
+    }
+
+    .screen-tabs {
+      display: flex;
+      gap: 10px;
+      padding: 10px 20px;
+      background: #e5e7eb;
+      border-bottom: 1px solid #d1d5db;
+    }
+
+    .screen-tabs button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #e5e7eb;
+      font-size: 14px;
+    }
+
+    .screen-tabs button.active {
+      background: #111827;
+      color: white;
+    }
+
+    main {
+      padding: 20px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Общие элементы прототипа */
+    .window {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+      padding: 16px 20px;
+      max-width: 1100px;
+      margin: 0 auto 20px auto;
+    }
+
+    .window-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .window-title {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .top-menu {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .menu-item {
+      padding: 6px 10px;
+      border-radius: 4px;
+      background: #e5e7eb;
+      font-size: 13px;
+      cursor: default;
+    }
+
+    .menu-item.primary {
+      background: #111827;
+      color: white;
+    }
+
+    .year-timeline {
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .year-label {
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .months-row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 2px;
+      font-size: 11px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .month {
+      background: #f3f4f6;
+      padding: 4px 0;
+      border-radius: 4px;
+    }
+
+    .macro-row, .meso-row, .micro-row {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .block {
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .block-macro {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      flex: 2;
+    }
+
+    .block-meso {
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      flex: 1;
+    }
+
+    .block-micro {
+      background: #dcfce7;
+      border: 1px solid #bbf7d0;
+      flex: 1;
+    }
+
+    .label-row {
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+
+    /* Табличный вид (микроцикл, план-факт) */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    table thead {
+      background: #f3f4f6;
+    }
+
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    th {
+      font-weight: 500;
+    }
+
+    .btn-row {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: #111827;
+      color: #fff;
+    }
+
+    .btn.outline {
+      background: #fff;
+      border: 1px solid #d1d5db;
+    }
+
+    .field-row {
+      margin-bottom: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .field-row label {
+      min-width: 120px;
+      font-size: 13px;
+    }
+
+    .field-row input,
+    .field-row select,
+    .field-row textarea {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .section-title {
+      font-weight: 600;
+      margin-top: 10px;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .graph-placeholder {
+      border-radius: 6px;
+      border: 1px dashed #9ca3af;
+      padding: 15px;
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    footer {
+      padding: 10px 20px;
+      font-size: 12px;
+      color: #6b7280;
+      text-align: center;
+      border-top: 1px solid #e5e7eb;
+      margin-top: 20px;
+    }
+
+    footer a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Планувальник тренувального процесу (прототип)</h1>
+    <small>Створено за допомогою ШІ · <a href="https://gptonline.ai/" target="_blank">gptonline.ai</a></small>
+  </header>
+
+  <div class="screen-tabs">
+    <button class="active" data-screen="screen-9-1">9.1 Річний план</button>
+    <button data-screen="screen-9-2">9.2 Мікроцикл</button>
+    <button data-screen="screen-9-3">9.3 Тренування</button>
+    <button data-screen="screen-9-4">9.4 План–Факт</button>
+  </div>
+
+  <main>
+    <!-- 9.1 Головний екран Desktop (річний план) -->
+    <section id="screen-9-1" class="screen active">
+      <div class="window">
+        <div class="window-header">
+          <div class="window-title">Головний екран · Річний план</div>
+        </div>
+
+        <div class="top-menu">
+          <div class="menu-item primary">Меню</div>
+          <div class="menu-item">Спортсмени</div>
+          <div class="menu-item">Плани</div>
+          <div class="menu-item">Статистика</div>
+          <div class="menu-item">Налаштування</div>
+        </div>
+
+        <div class="year-timeline">
+          <div class="year-label">РІЧНИЙ ПЛАН</div>
+          <div class="months-row">
+            <div class="month">JAN</div>
+            <div class="month">FEB</div>
+            <div class="month">MAR</div>
+            <div class="month">APR</div>
+            <div class="month">MAY</div>
+            <div class="month">JUN</div>
+            <div class="month">JUL</div>
+            <div class="month">AUG</div>
+            <div class="month">SEP</div>
+            <div class="month">OCT</div>
+            <div class="month">NOV</div>
+            <div class="month">DEC</div>
+          </div>
+
+          <div class="label-row">Макроцикли</div>
+          <div class="macro-row">
+            <div class="block block-macro">MACROCYCLE A</div>
+            <div class="block block-macro">MACROCYCLE B</div>
+          </div>
+
+          <div class="label-row">Мезоцикли</div>
+          <div class="meso-row">
+            <div class="block block-meso">MESO A1</div>
+            <div class="block block-meso">MESO A2</div>
+            <div class="block block-meso">MESO B1</div>
+          </div>
+
+          <div class="label-row">Мікроцикли</div>
+          <div class="micro-row">
+            <div class="block block-micro">Micro 1</div>
+            <div class="block block-micro">Micro 2</div>
+            <div class="block block-micro">Micro 3</div>
+            <div class="block block-micro">Micro 4</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9.2 Вікно редагування мікроциклу -->
+    <section id="screen-9-2" class="screen">
+      <div class="window">
+        <div class="window-header">
+          <div class="window-title">Редагування мікроциклу</div>
+        </div>
+
+        <div class="field-row">
+          <label for="micro-name">Назва мікроциклу:</label>
+          <input id="micro-name" type="text" placeholder="Напр. Підготовчий мікроцикл 1" />
+        </div>
+
+        <div class="section-title">Дні тижня</div>
+        <table>
+          <thead>
+            <tr>
+              <th>День</th>
+              <th>Тренування</th>
+              <th>Дія</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Понеділок</td>
+              <td>Тренування 1</td>
+              <td>[+] Додати</td>
+            </tr>
+            <tr>
+              <td>Вівторок</td>
+              <td>Тренування 1</td>
+              <td>[+] Додати</td>
+            </tr>
+            <tr>
+              <td>Середа</td>
+              <td>Вихідний</td>
+              <td>[+] Додати</td>
+            </tr>
+            <tr>
+              <td>Четвер</td>
+              <td>Тренування 2</td>
+              <td>[+] Додати</td>
+            </tr>
+            <tr>
+              <td>П’ятниця</td>
+              <td>Тренування 1</td>
+              <td>[+] Додати</td>
+            </tr>
+            <tr>
+              <td>Субота</td>
+              <td>Тренування 1</td>
+              <td>[+] Додати</td>
+            </tr>
+            <tr>
+              <td>Неділя</td>
+              <td>Вихідний</td>
+              <td>[+] Додати</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="btn-row">
+          <button class="btn outline">Додати тренування</button>
+          <button class="btn primary">Зберегти</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9.3 Редактор тренування -->
+    <section id="screen-9-3" class="screen">
+      <div class="window">
+        <div class="window-header">
+          <div class="window-title">Редактор тренування</div>
+        </div>
+
+        <div class="field-row">
+          <label for="training-name">Назва:</label>
+          <input id="training-name" type="text" value="Спринт 60 м" />
+        </div>
+
+        <div class="field-row">
+          <label for="training-type">Тип тренування:</label>
+          <select id="training-type">
+            <option>Швидкісне</option>
+            <option>Силове</option>
+            <option>Технічне</option>
+            <option>Відновлювальне</option>
+          </select>
+        </div>
+
+        <div class="section-title">Вправи</div>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Опис</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Розминка — 10 хв</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Прискорення 30 м × 4 рази (інтенсивність 80%)</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>Спринт 60 м × 3 рази (інтенсивність 95%)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="btn-row" style="justify-content:flex-start;margin-top:6px;">
+          <button class="btn outline">Додати вправу</button>
+        </div>
+
+        <div class="field-row">
+          <label for="volume">Обсяг:</label>
+          <input id="volume" type="text" placeholder="Напр. 1000 м / 30 хв" />
+        </div>
+
+        <div class="field-row">
+          <label for="intensity">Інтенсивність:</label>
+          <input id="intensity" type="text" placeholder="Напр. 80–90% від МПК" />
+        </div>
+
+        <div class="field-row">
+          <label for="targets">Цільові параметри:</label>
+          <input id="targets" type="text" value="Пульс 160–180" />
+        </div>
+
+        <div class="field-row">
+          <label for="notes">Нотатки тренера:</label>
+          <textarea id="notes" placeholder="Додаткові рекомендації..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn outline">Скопіювати</button>
+          <button class="btn outline">Скасувати</button>
+          <button class="btn primary">Зберегти</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9.4 Екран План–Факт -->
+    <section id="screen-9-4" class="screen">
+      <div class="window">
+        <div class="window-header">
+          <div class="window-title">План–Факт · Тиждень 12</div>
+        </div>
+
+        <div class="section-title">Сумарні показники</div>
+        <table>
+          <tbody>
+            <tr>
+              <th>План обсяг</th>
+              <td>24 км</td>
+            </tr>
+            <tr>
+              <th>Факт обсяг</th>
+              <td>21.6 км <span style="color:#b91c1c;">(-10%)</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="section-title">Графік (умовне відображення)</div>
+        <div class="graph-placeholder">
+          ПЛАН: ■■■■■■■■■■■■■■ &nbsp;&nbsp; ФАКТ: ■■■■■■■■■■■■  
+          <br /><br />
+          (Тут у робочій версії буде справжній графік обсягу / інтенсивності)
+        </div>
+
+        <div class="section-title">Відхилення по днях</div>
+        <table>
+          <thead>
+            <tr>
+              <th>День</th>
+              <th>План</th>
+              <th>Факт</th>
+              <th>Відхилення</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Пн</td>
+              <td>5 км</td>
+              <td>4.75 км</td>
+              <td>-5%</td>
+            </tr>
+            <tr>
+              <td>Вт</td>
+              <td>4 км</td>
+              <td>4.08 км</td>
+              <td>+2%</td>
+            </tr>
+            <tr>
+              <td>Ср</td>
+              <td>6 км</td>
+              <td>4.8 км</td>
+              <td>-20%</td>
+            </tr>
+            <tr>
+              <td>Чт</td>
+              <td>3 км</td>
+              <td>3 км</td>
+              <td>0%</td>
+            </tr>
+            <tr>
+              <td>Пт</td>
+              <td>4 км</td>
+              <td>3.6 км</td>
+              <td>-10%</td>
+            </tr>
+            <tr>
+              <td>Сб</td>
+              <td>2 км</td>
+              <td>2.06 км</td>
+              <td>+3%</td>
+            </tr>
+            <tr>
+              <td>Нд</td>
+              <td>Відпочинок</td>
+              <td>Відпочинок</td>
+              <td>-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="btn-row">
+          <button class="btn outline">Експорт у PDF</button>
+          <button class="btn primary">Зберегти звіт</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Прототип інтерфейсу створено ШІ. Для подальшої автоматизації та інших інструментів ШІ — завітайте на
+    <a href="https://gptonline.ai/" target="_blank">gptonline.ai</a>.
+  </footer>
+
+  <script>
+    const tabButtons = document.querySelectorAll('.screen-tabs button');
+    const screens = document.querySelectorAll('.screen');
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-screen');
+
+        // Переключаем активную кнопку
+        tabButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        // Переключаем видимые экраны
+        screens.forEach(s => {
+          if (s.id === target) {
+            s.classList.add('active');
+          } else {
+            s.classList.remove('active');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
